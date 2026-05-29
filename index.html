@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KomfoMed General Hospital – Home</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, var(--teal-900) 0%, var(--teal-700) 60%, var(--teal-600) 100%);
+      min-height: 520px;
+      display: flex; align-items: center;
+      position: relative; overflow: hidden;
+      padding: 64px 24px;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%234dd4d4' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero-deco {
+      position: absolute; right: -80px; top: -80px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(77,212,212,0.15) 0%, transparent 65%);
+      border-radius: 50%; pointer-events: none;
+    }
+    .hero-inner {
+      max-width: 1200px; margin: 0 auto; width: 100%;
+      position: relative; z-index: 1;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(77,212,212,0.15); border: 1px solid rgba(77,212,212,0.3);
+      border-radius: 100px; padding: 4px 14px;
+      font-size: 0.78rem; color: var(--teal-300);
+      font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      color: white; line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .hero h1 em { color: var(--teal-300); font-style: normal; }
+    .hero p { color: rgba(255,255,255,0.75); font-size: 1.05rem; line-height: 1.7; margin-bottom: 28px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero-clock {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(77,212,212,0.2);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+    .hero-clock h3 {
+      color: var(--teal-300); font-size: 0.78rem;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      margin-bottom: 8px; font-weight: 600;
+    }
+    #live-clock {
+      font-family: var(--font-mono);
+      color: white; font-size: 1rem;
+      line-height: 1.6;
+    }
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 24px;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat .n {
+      font-family: var(--font-display);
+      color: var(--amber-400); font-size: 1.8rem; display: block;
+    }
+    .hero-stat .l { color: rgba(255,255,255,0.6); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    @media (max-width: 768px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-clock { display: none; }
+    }
+
+    /* ── SERVICES ── */
+    .service-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      border: 1px solid rgba(203,213,225,0.5);
+      box-shadow: var(--shadow-md);
+      transition: var(--transition);
+      position: relative; overflow: hidden;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 4px;
+    }
+    .service-card:nth-child(1)::before { background: var(--teal-500); }
+    .service-card:nth-child(2)::before { background: var(--amber-500); }
+    .service-card:nth-child(3)::before { background: #a855f7; }
+    .service-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-xl); }
+    .service-icon {
+      width: 56px; height: 56px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; margin-bottom: 20px;
+    }
+    .service-card:nth-child(1) .service-icon { background: var(--teal-50); }
+    .service-card:nth-child(2) .service-icon { background: var(--amber-100); }
+    .service-card:nth-child(3) .service-icon { background: #f3e8ff; }
+    .service-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.2rem; margin-bottom: 10px; color: var(--slate-900);
+    }
+    .service-card p { color: var(--slate-500); font-size: 0.9rem; line-height: 1.65; margin-bottom: 20px; }
+
+    /* ── WHY CHOOSE ── */
+    .why-section { background: var(--teal-900); padding: 64px 24px; }
+    .why-inner { max-width: 1200px; margin: 0 auto; }
+    .why-inner h2 {
+      font-family: var(--font-display);
+      color: white; font-size: 2rem; text-align: center; margin-bottom: 8px;
+    }
+    .why-inner > p { color: var(--teal-300); text-align: center; margin-bottom: 40px; }
+    .why-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;
+    }
+    .why-item {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(77,212,212,0.15);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      transition: var(--transition);
+    }
+    .why-item:hover { background: rgba(77,212,212,0.1); }
+    .why-item .icon { font-size: 2rem; margin-bottom: 12px; display: block; }
+    .why-item h4 { color: white; font-size: 1rem; margin-bottom: 6px; }
+    .why-item p { color: var(--teal-300); font-size: 0.85rem; line-height: 1.6; }
+
+    /* ── CTA ── */
+    .cta-section {
+      background: linear-gradient(135deg, var(--amber-500), var(--amber-400));
+      padding: 56px 24px; text-align: center;
+    }
+    .cta-section h2 {
+      font-family: var(--font-display);
+      font-size: 2rem; color: var(--teal-900); margin-bottom: 8px;
+    }
+    .cta-section p { color: var(--teal-800); margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+
+<!-- EMERGENCY BANNER -->
+<div class="emergency-banner">
+  <span class="pulse"></span>
+  EMERGENCY? <strong>Call 112 / 193</strong> immediately — Available 24/7
+  <span class="pulse"></span>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">🏥</div>
+      <div>
+        <span class="nav-logo-text">KomfoMed</span>
+        <span class="nav-logo-sub">General Hospital</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="departments.html">Departments</a></li>
+      <li><a href="appointment.html">Book Appointment</a></li>
+      <li><a href="queue.html">Queue</a></li>
+      <li><a href="dashboard.html">Admin</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-deco"></div>
+  <div class="hero-inner">
+    <div class="animate-fade-in">
+      <div class="hero-badge">🇬🇭 Serving Kumasi Since 1984</div>
+      <h1>Quality Healthcare,<br><em>Close to Home</em></h1>
+      <p>Compassionate medical care with modern facilities. Book appointments online, track your queue, and access expert doctors across 7 specialised departments.</p>
+      <div class="hero-actions">
+        <a href="appointment.html" class="btn btn-amber btn-lg">📅 Book Appointment</a>
+        <a href="departments.html" class="btn btn-outline btn-lg" style="color:var(--teal-300);border-color:var(--teal-400);">🏥 Our Departments</a>
+      </div>
+    </div>
+    <div class="hero-clock animate-fade-in animate-delay-2">
+      <h3>📍 Live Hospital Status</h3>
+      <div id="live-clock">Loading…</div>
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="n" id="stat-total">0</span><span class="l">Total Booked</span></div>
+        <div class="hero-stat"><span class="n" id="stat-today">0</span><span class="l">Today</span></div>
+        <div class="hero-stat"><span class="n" id="stat-served">0</span><span class="l">Served</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section">
+  <div class="container">
+    <div class="text-center mb-32">
+      <h2 style="font-family:var(--font-display);font-size:2rem;margin-bottom:8px;">Our Core Services</h2>
+      <p class="text-muted">Fast, reliable, and always patient-first</p>
+    </div>
+    <div class="grid-3">
+      <div class="service-card animate-fade-in">
+        <div class="service-icon">🏥</div>
+        <h3>Outpatient (OPD)</h3>
+        <p>Walk-in consultations, chronic disease management, and general medical check-ups without overnight admission.</p>
+        <a href="appointment.html?dept=opd" class="btn btn-outline">Book OPD Visit →</a>
+      </div>
+      <div class="service-card animate-fade-in animate-delay-1">
+        <div class="service-icon">💊</div>
+        <h3>Pharmacy</h3>
+        <p>Full in-house pharmacy with licensed pharmacists. Get your prescriptions filled and receive professional drug counseling.</p>
+        <a href="appointment.html?dept=pharmacy" class="btn btn-outline">Pharmacy Services →</a>
+      </div>
+      <div class="service-card animate-fade-in animate-delay-2">
+        <div class="service-icon">🔬</div>
+        <h3>Laboratory & Lab Tests</h3>
+        <p>Same-day results for most tests. Full blood panels, malaria screening, urinalysis, microbiology, and pathology.</p>
+        <a href="appointment.html?dept=laboratory" class="btn btn-outline">Book Lab Test →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY CHOOSE US -->
+<section class="why-section">
+  <div class="why-inner">
+    <h2>Why Choose KomfoMed?</h2>
+    <p>Trusted by thousands of families across Ashanti Region</p>
+    <div class="why-grid">
+      <div class="why-item">
+        <span class="icon">⚡</span>
+        <h4>Fast Queue System</h4>
+        <p>Book online and know your position in queue before you arrive.</p>
+      </div>
+      <div class="why-item">
+        <span class="icon">👨‍⚕️</span>
+        <h4>Expert Doctors</h4>
+        <p>Qualified specialists in 7 departments, always ready to help.</p>
+      </div>
+      <div class="why-item">
+        <span class="icon">🕐</span>
+        <h4>Extended Hours</h4>
+        <p>Open daily with emergency services available around the clock.</p>
+      </div>
+      <div class="why-item">
+        <span class="icon">📱</span>
+        <h4>Digital Records</h4>
+        <p>Your appointments tracked digitally. Get a unique ticket every visit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Ready for Your Appointment?</h2>
+  <p>Book in under 2 minutes. Choose your department, doctor, and preferred time.</p>
+  <a href="appointment.html" class="btn btn-primary btn-lg">Book Now — It's Free</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col">
+      <h4>🏥 KomfoMed General</h4>
+      <p>Providing compassionate, quality healthcare to the Kumasi community since 1984.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="departments.html" style="color:var(--teal-300);text-decoration:none;">Departments</a></li>
+        <li><a href="appointment.html" style="color:var(--teal-300);text-decoration:none;">Book Appointment</a></li>
+        <li><a href="queue.html" style="color:var(--teal-300);text-decoration:none;">View Queue</a></li>
+        <li><a href="contact.html" style="color:var(--teal-300);text-decoration:none;">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Hours</h4>
+      <p>Mon–Fri: 7:00 AM – 9:00 PM<br>Sat–Sun: 8:00 AM – 5:00 PM<br>Emergency: 24/7</p>
+    </div>
+    <div class="footer-col">
+      <h4>Location</h4>
+      <p>Adum, Kumasi<br>Ashanti Region, Ghana<br>📞 +233 32 202 7000<br>🚨 Emergency: 112 / 193</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 KomfoMed General Hospital. All rights reserved.</span>
+    <span style="color:var(--teal-400);">❤️ Serving Kumasi with Care</span>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+  setActiveNav();
+  startClock(document.getElementById("live-clock"));
+  // Load stats
+  const appts = getAppointments();
+  document.getElementById("stat-total").textContent = appts.length;
+  document.getElementById("stat-today").textContent = appts.filter(a => a.date === todayStr()).length;
+  document.getElementById("stat-served").textContent = appts.filter(a => a.status === "Served").length;
+</script>
+</body>
+</html>

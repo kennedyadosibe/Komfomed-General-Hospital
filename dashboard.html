@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard – KomfoMed General Hospital</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .admin-header {
+      background: var(--teal-900);
+      padding: 28px 0;
+      margin-bottom: 0;
+    }
+    .stats-strip {
+      background: white;
+      border-bottom: 1px solid var(--slate-200);
+      padding: 20px 0;
+    }
+    .stats-strip .container { display: flex; gap: 16px; flex-wrap: wrap; }
+    .mini-stat {
+      flex: 1; min-width: 140px;
+      background: var(--slate-50);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      border: 1px solid var(--slate-200);
+    }
+    .mini-stat .val {
+      font-family: var(--font-display);
+      font-size: 2rem; font-weight: 700; line-height: 1;
+      margin-bottom: 4px;
+    }
+    .mini-stat .lbl { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--slate-500); font-weight: 600; }
+    .mini-stat:nth-child(1) .val { color: var(--teal-600); }
+    .mini-stat:nth-child(2) .val { color: var(--amber-500); }
+    .mini-stat:nth-child(3) .val { color: var(--green-600); }
+    .mini-stat:nth-child(4) .val { color: var(--red-600); }
+
+    .toolbar {
+      background: white;
+      border-bottom: 1px solid var(--slate-200);
+      padding: 16px 0;
+      position: sticky; top: 64px; z-index: 50;
+    }
+    .toolbar .container { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+    /* Table action buttons */
+    .btn-xs { padding: 4px 10px; font-size: 0.75rem; border-radius: 4px; }
+    .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .empty-row td { text-align: center; padding: 48px; color: var(--slate-400); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--teal-800);
+      color: white;
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      box-shadow: var(--shadow-xl);
+      z-index: 9999;
+      transform: translateY(80px); opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      max-width: 320px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    select.form-control-sm {
+      padding: 8px 12px; border: 1.5px solid var(--slate-300);
+      border-radius: var(--radius-sm); font-size: 0.875rem;
+      font-family: var(--font-body); outline: none; cursor: pointer;
+      background: white;
+    }
+  </style>
+</head>
+<body>
+
+<div class="emergency-banner">
+  <span class="pulse"></span>
+  EMERGENCY? <strong>Call 112 / 193</strong> — Available 24/7
+  <span class="pulse"></span>
+</div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">🏥</div>
+      <div>
+        <span class="nav-logo-text">KomfoMed</span>
+        <span class="nav-logo-sub">General Hospital</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="departments.html">Departments</a></li>
+      <li><a href="appointment.html">Book Appointment</a></li>
+      <li><a href="queue.html">Queue</a></li>
+      <li><a href="dashboard.html">Admin</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-inner" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p>Manage all bookings, statuses, and patient records</p>
+    </div>
+    <a href="appointment.html" class="btn btn-amber">📅 New Appointment</a>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="container">
+    <div class="mini-stat"><div class="val" id="s-total">0</div><div class="lbl">Total Bookings</div></div>
+    <div class="mini-stat"><div class="val" id="s-today">0</div><div class="lbl">Today's</div></div>
+    <div class="mini-stat"><div class="val" id="s-served">0</div><div class="lbl">Served</div></div>
+    <div class="mini-stat"><div class="val" id="s-cancelled">0</div><div class="lbl">Cancelled</div></div>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="container">
+    <div class="search-bar" style="flex:1;max-width:360px;">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Search by ticket ID or name…" />
+    </div>
+    <select class="form-control-sm" id="filter-status">
+      <option value="">All Statuses</option>
+      <option value="Pending">Pending</option>
+      <option value="Served">Served</option>
+      <option value="Cancelled">Cancelled</option>
+    </select>
+    <select class="form-control-sm" id="filter-dept">
+      <option value="">All Departments</option>
+    </select>
+    <select class="form-control-sm" id="filter-date">
+      <option value="">All Dates</option>
+      <option value="today">Today Only</option>
+    </select>
+    <button class="btn btn-danger btn-sm" onclick="clearAll()">🗑 Clear All</button>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="table-wrap">
+      <table id="appt-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Ticket ID</th>
+            <th>Patient</th>
+            <th>Department</th>
+            <th>Doctor</th>
+            <th>Date</th>
+            <th>Slot</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+    <p style="font-size:0.8rem;color:var(--slate-400);margin-top:12px;" id="row-count"></p>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col"><h4>🏥 KomfoMed General</h4><p>Admin panel for hospital staff use only.</p></div>
+    <div class="footer-col"><h4>Quick Links</h4>
+      <ul>
+        <li><a href="queue.html" style="color:var(--teal-300);text-decoration:none;">Patient Queue</a></li>
+        <li><a href="appointment.html" style="color:var(--teal-300);text-decoration:none;">New Appointment</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom"><span>© 2026 KomfoMed General Hospital.</span></div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+setActiveNav();
+
+// Populate dept filter
+const deptFilter = document.getElementById("filter-dept");
+DEPARTMENTS.forEach(d => {
+  const opt = document.createElement("option");
+  opt.value = d.name; opt.textContent = d.name;
+  deptFilter.appendChild(opt);
+});
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+function updateStats() {
+  const all = getAppointments();
+  document.getElementById("s-total").textContent = all.length;
+  document.getElementById("s-today").textContent = all.filter(a => a.date === todayStr()).length;
+  document.getElementById("s-served").textContent = all.filter(a => a.status === "Served").length;
+  document.getElementById("s-cancelled").textContent = all.filter(a => a.status === "Cancelled").length;
+}
+
+function renderTable() {
+  const q = document.getElementById("search-input").value.toLowerCase().trim();
+  const statusF = document.getElementById("filter-status").value;
+  const deptF = document.getElementById("filter-dept").value;
+  const dateF = document.getElementById("filter-date").value;
+  const all = getAppointments();
+
+  const filtered = all.filter(a => {
+    if (q && !a.ticketId.toLowerCase().includes(q) && !a.name.toLowerCase().includes(q)) return false;
+    if (statusF && a.status !== statusF) return false;
+    if (deptF && a.department !== deptF) return false;
+    if (dateF === "today" && a.date !== todayStr()) return false;
+    return true;
+  }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  const tbody = document.getElementById("table-body");
+  document.getElementById("row-count").textContent = `Showing ${filtered.length} of ${all.length} records`;
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" class="empty-row">No appointments found matching your filters.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((a, i) => `
+    <tr>
+      <td style="color:var(--slate-400);font-size:0.8rem;">${i + 1}</td>
+      <td><span class="ticket-id">${a.ticketId}</span></td>
+      <td>
+        <div style="font-weight:600;font-size:0.875rem;">${a.name}</div>
+        <div style="font-size:0.75rem;color:var(--slate-400);">${a.phone} · Age ${a.age} · ${a.gender}</div>
+      </td>
+      <td>${a.department}</td>
+      <td style="font-size:0.8rem;">${a.doctor}</td>
+      <td>${formatDate(a.date)}</td>
+      <td style="font-size:0.8rem;">${a.timeSlot.split("(")[0].trim()}</td>
+      <td><span class="badge badge-${a.status.toLowerCase()}">${a.status}</span></td>
+      <td>
+        <div class="action-btns">
+          ${a.status !== "Served" ? `<button class="btn btn-sm btn-ghost btn-xs" onclick="markServed('${a.ticketId}')">✅ Served</button>` : ""}
+          ${a.status !== "Cancelled" ? `<button class="btn btn-sm btn-danger btn-xs" onclick="markCancelled('${a.ticketId}')">✖ Cancel</button>` : ""}
+          <button class="btn btn-sm btn-ghost btn-xs" style="color:var(--red-600);" onclick="deleteAppt('${a.ticketId}')">🗑</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function markServed(id) {
+  const all = getAppointments().map(a => a.ticketId === id ? { ...a, status: "Served", serving: false } : a);
+  saveAppointments(all);
+  updateStats(); renderTable();
+  showToast("✅ Marked as Served");
+}
+function markCancelled(id) {
+  const all = getAppointments().map(a => a.ticketId === id ? { ...a, status: "Cancelled", serving: false } : a);
+  saveAppointments(all);
+  updateStats(); renderTable();
+  showToast("✖ Appointment Cancelled");
+}
+function deleteAppt(id) {
+  if (!confirm("Delete this appointment permanently?")) return;
+  saveAppointments(getAppointments().filter(a => a.ticketId !== id));
+  updateStats(); renderTable();
+  showToast("🗑 Appointment Deleted");
+}
+function clearAll() {
+  if (!confirm("Delete ALL appointments? This cannot be undone.")) return;
+  saveAppointments([]);
+  updateStats(); renderTable();
+  showToast("All appointments cleared.");
+}
+
+["search-input","filter-status","filter-dept","filter-date"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderTable);
+  document.getElementById(id).addEventListener("change", renderTable);
+});
+
+updateStats();
+renderTable();
+</script>
+</body>
+</html>

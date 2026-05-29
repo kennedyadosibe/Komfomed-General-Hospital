@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Departments – KomfoMed General Hospital</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .dept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px;
+    }
+    .dept-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(203,213,225,0.5);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      transition: var(--transition);
+    }
+    .dept-card:hover { box-shadow: var(--shadow-xl); transform: translateY(-3px); }
+    .dept-card-header {
+      background: linear-gradient(135deg, var(--teal-800), var(--teal-700));
+      padding: 24px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .dept-icon-wrap {
+      width: 52px; height: 52px;
+      background: rgba(77,212,212,0.2);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; flex-shrink: 0;
+    }
+    .dept-card-header h3 {
+      font-family: var(--font-display);
+      color: white; font-size: 1.1rem;
+    }
+    .dept-card-header p { color: var(--teal-300); font-size: 0.8rem; margin-top: 2px; }
+    .dept-card-body { padding: 20px 24px; }
+    .dept-desc { color: var(--slate-600); font-size: 0.875rem; line-height: 1.7; margin-bottom: 20px; }
+    .doctors-list h4 {
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.07em;
+      color: var(--slate-500); font-weight: 700; margin-bottom: 10px;
+    }
+    .doctor-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px;
+      background: var(--slate-50);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      border: 1px solid var(--slate-100);
+      transition: var(--transition);
+    }
+    .doctor-item:hover { background: var(--teal-50); border-color: var(--teal-100); }
+    .doctor-avatar {
+      width: 32px; height: 32px;
+      background: var(--teal-100);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; flex-shrink: 0; color: var(--teal-700);
+    }
+    .doctor-name { font-size: 0.85rem; font-weight: 600; color: var(--slate-800); }
+    .doctor-hours { font-size: 0.75rem; color: var(--slate-500); }
+    .dept-card-footer { padding: 16px 24px; border-top: 1px solid var(--slate-100); }
+    .no-results {
+      text-align: center; padding: 64px 24px;
+      color: var(--slate-500); grid-column: 1/-1;
+    }
+    .no-results .icon { font-size: 3rem; margin-bottom: 12px; display: block; }
+    .search-section {
+      background: white;
+      border-bottom: 1px solid var(--slate-200);
+      padding: 20px 0;
+      position: sticky; top: 64px; z-index: 50;
+    }
+    .search-section .container {
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .results-count {
+      font-size: 0.85rem; color: var(--slate-500); white-space: nowrap;
+    }
+    .results-count strong { color: var(--teal-700); }
+  </style>
+</head>
+<body>
+
+<div class="emergency-banner">
+  <span class="pulse"></span>
+  EMERGENCY? <strong>Call 112 / 193</strong> — Available 24/7
+  <span class="pulse"></span>
+</div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">🏥</div>
+      <div>
+        <span class="nav-logo-text">KomfoMed</span>
+        <span class="nav-logo-sub">General Hospital</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="departments.html">Departments</a></li>
+      <li><a href="appointment.html">Book Appointment</a></li>
+      <li><a href="queue.html">Queue</a></li>
+      <li><a href="dashboard.html">Admin</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <h1>Our Departments</h1>
+    <p>7 specialised departments · Qualified doctors · Extended hours</p>
+  </div>
+</div>
+
+<div class="search-section">
+  <div class="container">
+    <div class="search-bar" style="flex:1;max-width:480px;">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Search departments or doctors…" />
+    </div>
+    <p class="results-count">Showing <strong id="count">7</strong> of 7 departments</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="dept-grid" id="dept-grid"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col">
+      <h4>🏥 KomfoMed General</h4>
+      <p>Quality healthcare for Kumasi and the Ashanti Region since 1984.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Hours</h4>
+      <p>Mon–Fri: 7:00 AM – 9:00 PM<br>Sat–Sun: 8:00 AM – 5:00 PM<br>Emergency: 24/7</p>
+    </div>
+    <div class="footer-col">
+      <h4>Location</h4>
+      <p>Adum, Kumasi, Ashanti Region, Ghana<br>📞 +233 32 202 7000</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 KomfoMed General Hospital.</span>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+setActiveNav();
+
+function renderDepts(query = "") {
+  const q = query.toLowerCase().trim();
+  const grid = document.getElementById("dept-grid");
+  const filtered = DEPARTMENTS.filter(d => {
+    if (!q) return true;
+    return d.name.toLowerCase().includes(q)
+      || d.description.toLowerCase().includes(q)
+      || d.doctors.some(dr => dr.name.toLowerCase().includes(q));
+  });
+  document.getElementById("count").textContent = filtered.length;
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="no-results"><span class="icon">🔍</span><p>No departments or doctors found for "<strong>${query}</strong>"</p></div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(d => `
+    <div class="dept-card animate-fade-in">
+      <div class="dept-card-header">
+        <div class="dept-icon-wrap">${d.icon}</div>
+        <div>
+          <h3>${d.name}</h3>
+          <p>${d.doctors.length} doctor${d.doctors.length !== 1 ? "s" : ""} available</p>
+        </div>
+      </div>
+      <div class="dept-card-body">
+        <p class="dept-desc">${d.description}</p>
+        <div class="doctors-list">
+          <h4>👨‍⚕️ Doctors & Hours</h4>
+          ${d.doctors.map(dr => `
+            <div class="doctor-item">
+              <div class="doctor-avatar">👨‍⚕️</div>
+              <div>
+                <div class="doctor-name">${dr.name}</div>
+                <div class="doctor-hours">🕐 ${dr.hours}</div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+      <div class="dept-card-footer">
+        <a href="appointment.html?dept=${d.id}" class="btn btn-primary btn-sm">📅 Book in ${d.name.split(" ")[0]}</a>
+      </div>
+    </div>
+  `).join("");
+}
+
+renderDepts();
+
+document.getElementById("search-input").addEventListener("input", e => {
+  renderDepts(e.target.value);
+});
+</script>
+</body>
+</html>

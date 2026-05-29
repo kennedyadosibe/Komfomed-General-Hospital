@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Queue – KomfoMed General Hospital</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .queue-layout {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 32px; align-items: start;
+    }
+    @media (max-width: 900px) { .queue-layout { grid-template-columns: 1fr; } }
+
+    /* Serving card */
+    .serving-card {
+      background: linear-gradient(135deg, var(--teal-700), var(--teal-900));
+      border-radius: var(--radius-xl);
+      padding: 36px;
+      text-align: center;
+      margin-bottom: 28px;
+      position: relative; overflow: hidden;
+      box-shadow: var(--shadow-xl);
+    }
+    .serving-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(77,212,212,0.15), transparent 60%);
+    }
+    .serving-label {
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--teal-300); font-weight: 700; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .serving-label .dot {
+      width: 8px; height: 8px; background: #22c55e;
+      border-radius: 50%; animation: pulse 1.4s infinite;
+    }
+    .serving-ticket {
+      font-family: var(--font-mono);
+      font-size: 3rem; font-weight: 700;
+      color: white; letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+    .serving-name { color: var(--teal-300); font-size: 1.1rem; font-weight: 500; }
+    .serving-meta { color: rgba(255,255,255,0.6); font-size: 0.85rem; margin-top: 6px; }
+    .no-serving {
+      color: rgba(255,255,255,0.5);
+      font-size: 1.1rem;
+    }
+
+    /* Queue list */
+    .queue-item {
+      background: white;
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 10px;
+      border: 1px solid var(--slate-200);
+      display: flex; align-items: center; gap: 16px;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+    .queue-item:hover { box-shadow: var(--shadow-md); }
+    .queue-item.is-serving {
+      border-color: var(--teal-400);
+      background: var(--teal-50);
+      box-shadow: 0 0 0 2px rgba(20,160,160,0.2), var(--shadow-md);
+    }
+    .queue-item.is-served {
+      opacity: 0.55;
+      background: var(--slate-50);
+    }
+    .queue-num {
+      width: 36px; height: 36px;
+      background: var(--slate-100);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; font-weight: 700; color: var(--slate-600);
+      flex-shrink: 0;
+    }
+    .queue-item.is-serving .queue-num {
+      background: var(--teal-500); color: white;
+    }
+    .queue-ticket {
+      font-family: var(--font-mono);
+      font-size: 0.85rem; font-weight: 600;
+      color: var(--teal-700); width: 120px; flex-shrink: 0;
+    }
+    .queue-patient { flex: 1; }
+    .queue-patient-name { font-weight: 600; font-size: 0.9rem; color: var(--slate-800); }
+    .queue-patient-meta { font-size: 0.78rem; color: var(--slate-500); margin-top: 2px; }
+    .queue-slot {
+      font-size: 0.78rem; color: var(--slate-500);
+      text-align: right; white-space: nowrap;
+    }
+    .serving-badge {
+      background: var(--teal-500); color: white;
+      font-size: 0.72rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 100px;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      animation: pulse 2s infinite;
+    }
+
+    /* Sidebar */
+    .queue-sidebar .stat-card { margin-bottom: 16px; }
+    .queue-sidebar .stat-value { color: var(--teal-700); }
+    .queue-controls {
+      background: white; border-radius: var(--radius-lg);
+      padding: 24px; box-shadow: var(--shadow-md);
+      border: 1px solid rgba(203,213,225,0.5);
+    }
+    .queue-controls h3 {
+      font-size: 0.85rem; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--slate-500);
+      font-weight: 700; margin-bottom: 16px;
+    }
+    .empty-state {
+      text-align: center; padding: 64px 24px;
+      color: var(--slate-400);
+    }
+    .empty-state .icon { font-size: 3.5rem; margin-bottom: 12px; display: block; }
+    .empty-state h3 { font-size: 1.2rem; margin-bottom: 8px; color: var(--slate-600); }
+  </style>
+</head>
+<body>
+
+<div class="emergency-banner">
+  <span class="pulse"></span>
+  EMERGENCY? <strong>Call 112 / 193</strong> — Available 24/7
+  <span class="pulse"></span>
+</div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">🏥</div>
+      <div>
+        <span class="nav-logo-text">KomfoMed</span>
+        <span class="nav-logo-sub">General Hospital</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="departments.html">Departments</a></li>
+      <li><a href="appointment.html">Book Appointment</a></li>
+      <li><a href="queue.html">Queue</a></li>
+      <li><a href="dashboard.html">Admin</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <h1>Today's Patient Queue</h1>
+    <p id="queue-date-display">Loading…</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="queue-layout">
+      <div>
+        <!-- SERVING CARD -->
+        <div class="serving-card" id="serving-card">
+          <p class="no-serving">No patient is being served right now.</p>
+        </div>
+
+        <!-- QUEUE LIST -->
+        <div id="queue-list"></div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="queue-sidebar">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-waiting">0</div>
+          <div class="stat-label">Waiting</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-served-today">0</div>
+          <div class="stat-label">Served Today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-total-today">0</div>
+          <div class="stat-label">Total Today</div>
+        </div>
+        <div class="queue-controls mt-16">
+          <h3>⚙️ Queue Controls</h3>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:12px;" onclick="nextPatient()">
+            ▶ Next Patient
+          </button>
+          <button class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="resetServingStatus()">
+            🔄 Reset Serving Status
+          </button>
+          <p style="font-size:0.75rem;color:var(--slate-400);margin-top:12px;line-height:1.6;">
+            "Next Patient" marks the current patient as Served and advances to the next. "Reset" clears the serving highlight only.
+          </p>
+        </div>
+        <div style="margin-top:16px;">
+          <a href="appointment.html" class="btn btn-primary" style="width:100%;justify-content:center;">
+            📅 New Appointment
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col"><h4>🏥 KomfoMed General</h4><p>Quality healthcare for Kumasi since 1984.</p></div>
+    <div class="footer-col"><h4>Hours</h4><p>Mon–Fri: 7AM–9PM · Sat–Sun: 8AM–5PM · Emergency: 24/7</p></div>
+  </div>
+  <div class="footer-bottom"><span>© 2026 KomfoMed General Hospital.</span></div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+setActiveNav();
+document.getElementById("queue-date-display").textContent =
+  "Date: " + formatDate(todayStr()) + " · Auto-refreshes every 30 seconds";
+
+function renderQueue() {
+  const all = getAppointments();
+  const today = all.filter(a => a.date === todayStr() && a.status !== "Cancelled")
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+
+  const waiting = today.filter(a => a.status === "Pending");
+  const servedToday = today.filter(a => a.status === "Served");
+
+  document.getElementById("stat-waiting").textContent = waiting.length;
+  document.getElementById("stat-served-today").textContent = servedToday.length;
+  document.getElementById("stat-total-today").textContent = today.length;
+
+  // Serving card
+  const serving = today.find(a => a.serving);
+  const servingCard = document.getElementById("serving-card");
+  if (serving) {
+    servingCard.innerHTML = `
+      <div class="serving-label"><span class="dot"></span> Now Serving</div>
+      <div class="serving-ticket">${serving.ticketId}</div>
+      <div class="serving-name">${serving.name}</div>
+      <div class="serving-meta">${serving.department} · ${serving.doctor}</div>
+    `;
+  } else {
+    servingCard.innerHTML = `<p class="no-serving">🕐 No patient is currently being served.</p>`;
+  }
+
+  // Queue list
+  const list = document.getElementById("queue-list");
+  if (today.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <span class="icon">📋</span>
+        <h3>No appointments today</h3>
+        <p>Book an appointment to join the queue.</p>
+        <a href="appointment.html" class="btn btn-primary" style="margin-top:16px;">Book Appointment</a>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = today.map((a, i) => `
+    <div class="queue-item ${a.serving ? "is-serving" : ""} ${a.status === "Served" ? "is-served" : ""}">
+      <div class="queue-num">${i + 1}</div>
+      <div class="queue-ticket">${a.ticketId}</div>
+      <div class="queue-patient">
+        <div class="queue-patient-name">${a.name}</div>
+        <div class="queue-patient-meta">${a.department} · ${a.doctor}</div>
+      </div>
+      <div class="queue-slot">
+        ${a.serving ? '<span class="serving-badge">Serving</span>' : `<span class="badge ${a.status === 'Served' ? 'badge-served' : 'badge-pending'}">${a.status}</span>`}
+        <div style="margin-top:4px;">${a.timeSlot.split(" ")[0]}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function nextPatient() {
+  const all = getAppointments();
+  const today = all.filter(a => a.date === todayStr() && a.status !== "Cancelled")
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+
+  const servingIdx = all.findIndex(a => a.serving);
+  if (servingIdx >= 0) {
+    all[servingIdx].serving = false;
+    all[servingIdx].status = "Served";
+  }
+
+  const nextPending = today.find(a => a.status === "Pending" && !a.serving);
+  if (nextPending) {
+    const idx = all.findIndex(a => a.ticketId === nextPending.ticketId);
+    if (idx >= 0) all[idx].serving = true;
+  }
+
+  saveAppointments(all);
+  renderQueue();
+}
+
+function resetServingStatus() {
+  if (!confirm("Reset serving status? This will un-mark the current patient as 'being served'.")) return;
+  const all = getAppointments().map(a => ({ ...a, serving: false }));
+  saveAppointments(all);
+  renderQueue();
+}
+
+renderQueue();
+setInterval(renderQueue, 30000);
+</script>
+</body>
+</html>
